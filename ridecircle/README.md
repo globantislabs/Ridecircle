@@ -1,34 +1,46 @@
-# Development
+# RideCircle
 
-Your new jumpstart project includes basic organization with an organized `assets` folder and a `components` folder.
-If you chose to develop with the router feature, you will also have a `views` folder.
+Group-riding companion for long-distance riders. Built as a pure-Rust fullstack application with [Dioxus 0.7](https://dioxuslabs.com) — one language for the client, the server, and the server functions that connect them.
+
+## What it does
+
+- **Plan rides** with waypoints, distances and roles (Captain / Rider / Sweep / Pillion)
+- **Ride live** — join a ride with an invite code and share positions, pings and chat over WebSocket rooms
+- **Stay safe** — SOS broadcasts reach every member and surface in an admin queue
+- **Offline-first maps** — self-contained SVG vector map, no external tile servers
+- **Admin console** at `/admin` — live ride monitor, SOS queue, platform stats
+
+## Architecture
+
+| Layer | Technology |
+|---|---|
+| Client | Dioxus 0.7 (web), Poppins / Lato / Red Hat Mono, light+dark themes |
+| Server | Dioxus server functions, Axum internals |
+| Database | SQLite (WAL mode) with migration runner |
+| Auth | argon2 password hashing + server-side sessions |
+| Realtime | WebSocket rooms: location, ping, chat, SOS broadcast |
+| Maps | Self-hosted SVG vector tiles (offline-first) |
+
+## Repository layout
 
 ```
-project/
-├─ assets/ # Any assets that are used by the app should be placed here
+ridecircle/
+├─ assets/        # fonts, stylesheets, icons, map data
 ├─ src/
-│  ├─ main.rs # The entrypoint for the app. It also defines the routes for the app.
-│  ├─ components/
-│  │  ├─ mod.rs # Defines the components module
-│  │  ├─ hero.rs # The Hero component for use in the home page
-│  │  ├─ echo.rs # The echo component uses server functions to communicate with the server
-│  ├─ views/ # The views each route will render in the app.
-│  │  ├─ mod.rs # Defines the module for the views route and re-exports the components for each route
-│  │  ├─ blog.rs # The component that will render at the /blog/:id route
-│  │  ├─ home.rs # The component that will render at the / route
-├─ Cargo.toml # The Cargo.toml file defines the dependencies and feature flags for your project
+│  ├─ main.rs     # app entrypoint + router
+│  ├─ components/ # shared UI (design system)
+│  ├─ views/      # route screens
+│  └─ server/     # server functions, db, realtime
 ```
 
-### Serving Your App
-
-Run the following command in the root of your project to start developing with the default platform:
+## Development
 
 ```bash
-dx serve --platform web
+dx serve          # fullstack dev server with hot reload
+dx build --web    # production web bundle
+cargo test        # domain logic + server tests
 ```
 
-To run for a different platform, use the `--platform platform` flag. E.g.
-```bash
-dx serve --platform desktop
-```
+## Status
 
+Work in progress — see commit history for milestones.
