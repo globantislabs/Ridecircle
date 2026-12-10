@@ -104,7 +104,8 @@ pub struct ChatMessage {
     pub at_ms: i64,
 }
 
-/// An SOS alert raised during a ride.
+/// An SOS alert raised during a ride. Coordinates are the rider's last
+/// known GPS fix and may be absent when they never shared a position.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SosAlert {
     pub id: i64,
@@ -112,8 +113,8 @@ pub struct SosAlert {
     pub rider_id: i64,
     pub name: String,
     pub note: String,
-    pub lat: f64,
-    pub lng: f64,
+    pub lat: Option<f64>,
+    pub lng: Option<f64>,
     pub at_ms: i64,
 }
 
