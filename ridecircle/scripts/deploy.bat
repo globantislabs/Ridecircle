@@ -19,7 +19,7 @@ echo ==^> deploying bundle from %OUT% to target\release\public
 if exist target\release\public rmdir /s /q target\release\public
 robocopy "%OUT%" "target\release\public" /E /NFL /NDL /NJH /NJS >nul
 if errorlevel 8 (
-    echo ERROR: robocopy failed with code %errorlevel%
+    echo ERROR: robocopy failed (exit code 8 or higher)
     exit /b 1
 )
 
