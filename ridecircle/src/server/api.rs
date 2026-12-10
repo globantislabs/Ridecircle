@@ -28,19 +28,19 @@ use crate::domain::*;
 /// Register a new account and start a session. The very first account
 /// becomes the platform admin (documented in the README).
 #[post("/api/auth/register")]
-pub async fn register(form: RegisterForm) -> Result<SetHeader<SetCookie>> {
+pub async fn register(form: RegisterForm) -> Result<SetHeader<SetCookie>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let email = form.email.trim().to_string();
         let name = form.display_name.trim().to_string();
         if !valid_email(&email) {
-            return Err(bad_request("Enter a valid email address").into());
+            return Err(bad_request("Enter a valid email address"));
         }
         if !valid_display_name(&name) {
-            return Err(bad_request("Name must be 2-40 characters").into());
+            return Err(bad_request("Name must be 2-40 characters"));
         }
         if !valid_password(&form.password) {
-            return Err(bad_request("Password must be at least 8 characters").into());
+            return Err(bad_request("Password must be at least 8 characters"));
         }
 
         _ = purge_expired_sessions().await;
@@ -60,11 +60,11 @@ pub async fn register(form: RegisterForm) -> Result<SetHeader<SetCookie>> {
 
         let user_id = match res {
             Ok(r) => r.last_insert_rowid(),
-            Err(_) => return Err(conflict("That email is already registered").into()),
+            Err(_) => return Err(conflict("That email is already registered")),
         };
 
         let token = create_session(user_id).await?;
-        Ok(SetHeader::new(session_cookie_value(&token))?)
+        Ok(SetHeader::new(session_cookie_value(&token)).map_err(|e| ServerFnError::new(e.to_string()))?)
     }
 
     #[cfg(not(feature = "server"))]
@@ -76,7 +76,7 @@ pub async fn register(form: RegisterForm) -> Result<SetHeader<SetCookie>> {
 
 /// Sign in with email + password.
 #[post("/api/auth/login")]
-pub async fn login(form: LoginForm) -> Result<SetHeader<SetCookie>> {
+pub async fn login(form: LoginForm) -> Result<SetHeader<SetCookie>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let email = form.email.trim();
@@ -86,16 +86,16 @@ pub async fn login(form: LoginForm) -> Result<SetHeader<SetCookie>> {
             .await
             .sfe()?;
         let Some(row) = row else {
-            return Err(unauthorized("Wrong email or password").into());
+            return Err(unauthorized("Wrong email or password"));
         };
         let hash: String = row.get("password_hash");
         if !verify_password(&form.password, &hash) {
-            return Err(unauthorized("Wrong email or password").into());
+            return Err(unauthorized("Wrong email or password"));
         }
         let user_id: i64 = row.get("id");
         _ = purge_expired_sessions().await;
         let token = create_session(user_id).await?;
-        Ok(SetHeader::new(session_cookie_value(&token))?)
+        Ok(SetHeader::new(session_cookie_value(&token)).map_err(|e| ServerFnError::new(e.to_string()))?)
     }
 
     #[cfg(not(feature = "server"))]
@@ -107,13 +107,13 @@ pub async fn login(form: LoginForm) -> Result<SetHeader<SetCookie>> {
 
 /// Sign out: delete the session row and clear the cookie.
 #[post("/api/auth/logout", headers: HeaderMap)]
-pub async fn logout() -> Result<SetHeader<SetCookie>> {
+pub async fn logout() -> Result<SetHeader<SetCookie>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         if let Some(token) = session_token_from_headers(&headers) {
             delete_session(&token).await?;
         }
-        Ok(SetHeader::new(clear_cookie_value())?)
+        Ok(SetHeader::new(clear_cookie_value()).map_err(|e| ServerFnError::new(e.to_string()))?)
     }
 
     #[cfg(not(feature = "server"))]
@@ -125,7 +125,7 @@ pub async fn logout() -> Result<SetHeader<SetCookie>> {
 
 /// The signed-in user's profile.
 #[get("/api/auth/me", headers: HeaderMap)]
-pub async fn me() -> Result<UserProfile> {
+pub async fn me() -> Result<UserProfile, ServerFnError> {
     #[cfg(feature = "server")]
     {
         Ok(require_user(&headers).await?)
@@ -143,20 +143,20 @@ pub async fn me() -> Result<UserProfile> {
 /// Create a ride from a plan. The captain joins automatically; distance and
 /// duration are computed from the ordered waypoints.
 #[post("/api/rides", headers: HeaderMap)]
-pub async fn create_ride(form: NewRide) -> Result<Ride> {
+pub async fn create_ride(form: NewRide) -> Result<Ride, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
         let title = form.title.trim().to_string();
         if !valid_title(&title) {
-            return Err(bad_request("Give the ride a short title").into());
+            return Err(bad_request("Give the ride a short title"));
         }
         if form.stops.len() < 2 {
-            return Err(bad_request("A ride needs at least a start and an end point").into());
+            return Err(bad_request("A ride needs at least a start and an end point"));
         }
         for stop in &form.stops {
             if !valid_stop_name(&stop.name) || !valid_coords(stop.lat, stop.lng) {
-                return Err(bad_request("Each stop needs a name and valid coordinates").into());
+                return Err(bad_request("Each stop needs a name and valid coordinates"));
             }
         }
         let distance = route_distance_km(&form.stops);
@@ -235,7 +235,7 @@ pub async fn create_ride(form: NewRide) -> Result<Ride> {
 
 /// Rides I am part of (captain or member), newest first.
 #[get("/api/rides", headers: HeaderMap)]
-pub async fn my_rides() -> Result<Vec<Ride>> {
+pub async fn my_rides() -> Result<Vec<Ride>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -256,7 +256,7 @@ pub async fn my_rides() -> Result<Vec<Ride>> {
 
 /// Upcoming public rides, most recent first.
 #[get("/api/rides/public")]
-pub async fn public_rides() -> Result<Vec<Ride>> {
+pub async fn public_rides() -> Result<Vec<Ride>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let sql = format!(
@@ -275,7 +275,7 @@ pub async fn public_rides() -> Result<Vec<Ride>> {
 
 /// Full ride detail for the detail screen.
 #[get("/api/rides/{id}", headers: HeaderMap)]
-pub async fn get_ride(id: i64) -> Result<RideDetail> {
+pub async fn get_ride(id: i64) -> Result<RideDetail, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -310,7 +310,7 @@ pub async fn get_ride(id: i64) -> Result<RideDetail> {
 
 /// Join a ride by invite code (accepts with or without the RC- prefix).
 #[post("/api/rides/join", headers: HeaderMap)]
-pub async fn join_ride(form: JoinForm) -> Result<Ride> {
+pub async fn join_ride(form: JoinForm) -> Result<Ride, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -323,13 +323,13 @@ pub async fn join_ride(form: JoinForm) -> Result<Ride> {
             .await
             .sfe()?;
         let Some(ride_row) = ride_row else {
-            return Err(not_found("No ride with that invite code").into());
+            return Err(not_found("No ride with that invite code"));
         };
         let ride_id: i64 = ride_row.get("id");
         let status: String = ride_row.get("status");
         let status = RideStatus::parse(&status).unwrap_or_default();
         if !status.is_joinable() {
-            return Err(conflict("This ride is no longer accepting riders").into());
+            return Err(conflict("This ride is no longer accepting riders"));
         }
 
         let existing = member_role(ride_id, user.id).await?;
@@ -346,7 +346,7 @@ pub async fn join_ride(form: JoinForm) -> Result<Ride> {
             .sfe()?
             .get("n");
             if recent >= 10 {
-                return Err(conflict("Too many rides joined recently, try again later").into());
+                return Err(conflict("Too many rides joined recently, try again later"));
             }
             sqlx::query("INSERT INTO ride_members (ride_id, user_id, role) VALUES (?, ?, 'rider')")
                 .bind(ride_id)
@@ -372,7 +372,7 @@ pub struct JoinForm {
 
 /// Leave a ride. The captain cannot leave their own ride.
 #[post("/api/rides/{id}/leave", headers: HeaderMap)]
-pub async fn leave_ride(id: i64) -> Result<()> {
+pub async fn leave_ride(id: i64) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -380,7 +380,7 @@ pub async fn leave_ride(id: i64) -> Result<()> {
             .await?
             .ok_or_else(|| not_found("You are not part of this ride"))?;
         if role == RideRole::Captain {
-            return Err(conflict("Captains cannot leave their own ride").into());
+            return Err(conflict("Captains cannot leave their own ride"));
         }
         sqlx::query("DELETE FROM ride_members WHERE ride_id = ? AND user_id = ?")
             .bind(id)
@@ -400,16 +400,16 @@ pub async fn leave_ride(id: i64) -> Result<()> {
 
 /// Add a waypoint (captain only). Route metrics are recomputed.
 #[post("/api/rides/{id}/stops", headers: HeaderMap)]
-pub async fn add_stop(id: i64, stop: NewStop) -> Result<RideStop> {
+pub async fn add_stop(id: i64, stop: NewStop) -> Result<RideStop, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_captain(id, &headers).await?;
         if !valid_stop_name(&stop.name) || !valid_coords(stop.lat, stop.lng) {
-            return Err(bad_request("Stop needs a name and valid coordinates").into());
+            return Err(bad_request("Stop needs a name and valid coordinates"));
         }
         let stops = load_stops(id).await?;
         if stops.len() >= 24 {
-            return Err(conflict("A ride supports at most 24 stops").into());
+            return Err(conflict("A ride supports at most 24 stops"));
         }
         let seq = stops.iter().map(|s| s.seq).max().unwrap_or(0) + 1;
         let res = sqlx::query("INSERT INTO ride_stops (ride_id, seq, name, lat, lng) VALUES (?, ?, ?, ?, ?)")
@@ -441,7 +441,7 @@ pub async fn add_stop(id: i64, stop: NewStop) -> Result<RideStop> {
 
 /// Remove a waypoint by id (captain only).
 #[delete("/api/rides/{id}/stops/{stop_id}", headers: HeaderMap)]
-pub async fn remove_stop(id: i64, stop_id: i64) -> Result<()> {
+pub async fn remove_stop(id: i64, stop_id: i64) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_captain(id, &headers).await?;
@@ -479,7 +479,7 @@ pub struct StatusForm {
 
 /// Move the ride through its lifecycle (captain only).
 #[post("/api/rides/{id}/status", headers: HeaderMap)]
-pub async fn set_ride_status(id: i64, form: StatusForm) -> Result<Ride> {
+pub async fn set_ride_status(id: i64, form: StatusForm) -> Result<Ride, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_captain(id, &headers).await?;
@@ -488,7 +488,7 @@ pub async fn set_ride_status(id: i64, form: StatusForm) -> Result<Ride> {
             .ok_or_else(|| not_found("Ride not found"))?
             .status;
         if !current.can_transition_to(form.status) {
-            return Err(conflict("That status change is not allowed").into());
+            return Err(conflict("That status change is not allowed"));
         }
         sqlx::query("UPDATE rides SET status = ? WHERE id = ?")
             .bind(form.status.as_str())
@@ -515,19 +515,19 @@ pub struct RoleForm {
 /// Assign a formation role to a member (captain only; captain role itself
 /// is fixed to the ride creator).
 #[post("/api/rides/{id}/roles", headers: HeaderMap)]
-pub async fn set_member_role(id: i64, form: RoleForm) -> Result<()> {
+pub async fn set_member_role(id: i64, form: RoleForm) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         let captain = require_captain(id, &headers).await?;
         if form.user_id == captain.id {
-            return Err(conflict("The captain role belongs to the ride creator").into());
+            return Err(conflict("The captain role belongs to the ride creator"));
         }
         if form.role == RideRole::Captain {
-            return Err(conflict("There can only be one captain").into());
+            return Err(conflict("There can only be one captain"));
         }
         let is_member = member_role(id, form.user_id).await?.is_some();
         if !is_member {
-            return Err(not_found("That rider has not joined this ride").into());
+            return Err(not_found("That rider has not joined this ride"));
         }
         sqlx::query("UPDATE ride_members SET role = ? WHERE ride_id = ? AND user_id = ?")
             .bind(form.role.as_str())
@@ -558,7 +558,7 @@ pub struct SosForm {
 /// Raise an SOS over REST (works even when the WebSocket is unavailable;
 /// live members are still notified through the room hub).
 #[post("/api/rides/{id}/sos", headers: HeaderMap)]
-pub async fn raise_sos(id: i64, form: SosForm) -> Result<SosAlert> {
+pub async fn raise_sos(id: i64, form: SosForm) -> Result<SosAlert, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -566,7 +566,7 @@ pub async fn raise_sos(id: i64, form: SosForm) -> Result<SosAlert> {
             .await?
             .ok_or_else(|| forbidden("Join the ride before raising an SOS"))?;
         if !valid_sos_note(&form.note) {
-            return Err(bad_request("SOS note too long").into());
+            return Err(bad_request("SOS note too long"));
         }
         let (lat, lng) = match (form.lat, form.lng) {
             (Some(a), Some(b)) if valid_coords(a, b) => (Some(a), Some(b)),
@@ -606,7 +606,7 @@ pub async fn raise_sos(id: i64, form: SosForm) -> Result<SosAlert> {
 
 /// SOS history for a ride (members only), open alerts first.
 #[get("/api/rides/{id}/sos", headers: HeaderMap)]
-pub async fn ride_sos(id: i64) -> Result<Vec<SosAlert>> {
+pub async fn ride_sos(id: i64) -> Result<Vec<SosAlert>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -624,7 +624,7 @@ pub async fn ride_sos(id: i64) -> Result<Vec<SosAlert>> {
 }
 
 #[post("/api/sos/{id}/resolve", headers: HeaderMap)]
-pub async fn resolve_sos(id: i64) -> Result<()> {
+pub async fn resolve_sos(id: i64) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -634,12 +634,12 @@ pub async fn resolve_sos(id: i64) -> Result<()> {
             .await
             .sfe()?;
         let Some(row) = row else {
-            return Err(not_found("Alert not found").into());
+            return Err(not_found("Alert not found"));
         };
         let ride_id: i64 = row.get("ride_id");
         let captain = member_role(ride_id, user.id).await? == Some(RideRole::Captain);
         if !captain && user.role != UserRole::Admin {
-            return Err(forbidden("Only the captain or an admin can resolve alerts").into());
+            return Err(forbidden("Only the captain or an admin can resolve alerts"));
         }
         sqlx::query("UPDATE sos_alerts SET resolved = 1, resolved_at = ? WHERE id = ?")
             .bind(Utc::now().to_rfc3339())
@@ -661,7 +661,7 @@ pub async fn resolve_sos(id: i64) -> Result<()> {
 
 /// Last 100 chat lines for a ride (members only).
 #[get("/api/rides/{id}/chat", headers: HeaderMap)]
-pub async fn ride_chat(id: i64) -> Result<Vec<ChatMessage>> {
+pub async fn ride_chat(id: i64) -> Result<Vec<ChatMessage>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -709,7 +709,7 @@ pub async fn ride_chat(id: i64) -> Result<Vec<ChatMessage>> {
 
 /// Last 50 pings for a ride (members only).
 #[get("/api/rides/{id}/pings", headers: HeaderMap)]
-pub async fn ride_pings(id: i64) -> Result<Vec<PingEvent>> {
+pub async fn ride_pings(id: i64) -> Result<Vec<PingEvent>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -759,7 +759,7 @@ pub async fn ride_pings(id: i64) -> Result<Vec<PingEvent>> {
 
 /// Clubs with membership flags for the caller.
 #[get("/api/clubs", headers: HeaderMap)]
-pub async fn list_clubs() -> Result<Vec<Club>> {
+pub async fn list_clubs() -> Result<Vec<Club>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -792,9 +792,57 @@ pub async fn list_clubs() -> Result<Vec<Club>> {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct NewClubForm {
+    pub name: String,
+    pub description: String,
+}
+
+/// Create a club. The creator becomes its first member.
+#[post("/api/clubs/new", headers: HeaderMap)]
+pub async fn create_club(form: NewClubForm) -> Result<Club, ServerFnError> {
+    #[cfg(feature = "server")]
+    {
+        let user = require_user(&headers).await?;
+        let name = form.name.trim().to_string();
+        if !valid_club_name(&name) {
+            return Err(bad_request("Club names are 3-50 characters"));
+        }
+        let res = sqlx::query("INSERT INTO clubs (name, description) VALUES (?, ?)")
+            .bind(&name)
+            .bind(form.description.trim())
+            .execute(&*DB)
+            .await
+            .sfe();
+        let club_id = match res {
+            Ok(r) => r.last_insert_rowid(),
+            Err(_) => return Err(conflict("A club with that name already exists")),
+        };
+        sqlx::query("INSERT OR IGNORE INTO club_members (club_id, user_id) VALUES (?, ?)")
+            .bind(club_id)
+            .bind(user.id)
+            .execute(&*DB)
+            .await
+            .sfe()?;
+        Ok(Club {
+            id: club_id,
+            name,
+            description: form.description.trim().to_string(),
+            member_count: 1,
+            is_member: true,
+        })
+    }
+
+    #[cfg(not(feature = "server"))]
+    {
+        let _ = form;
+        unreachable!("handled by the macro")
+    }
+}
+
 /// Join or leave a club (idempotent toggle).
 #[post("/api/clubs/{id}/toggle", headers: HeaderMap)]
-pub async fn toggle_club(id: i64) -> Result<Club> {
+pub async fn toggle_club(id: i64) -> Result<Club, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -804,7 +852,7 @@ pub async fn toggle_club(id: i64) -> Result<Club> {
             .await
             .sfe()?;
         let Some(club_row) = club_row else {
-            return Err(not_found("Club not found").into());
+            return Err(not_found("Club not found"));
         };
         let member: i64 = sqlx::query("SELECT COUNT(*) AS n FROM club_members WHERE club_id = ? AND user_id = ?")
             .bind(id)
@@ -854,7 +902,7 @@ pub async fn toggle_club(id: i64) -> Result<Club> {
 
 /// The caller's bike profile (created lazily).
 #[get("/api/garage/bike", headers: HeaderMap)]
-pub async fn get_bike() -> Result<Bike> {
+pub async fn get_bike() -> Result<Bike, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -890,16 +938,16 @@ pub async fn get_bike() -> Result<Bike> {
 
 /// Save the bike profile.
 #[put("/api/garage/bike", headers: HeaderMap)]
-pub async fn save_bike(bike: Bike) -> Result<Bike> {
+pub async fn save_bike(bike: Bike) -> Result<Bike, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
         if bike.nickname.chars().count() > 40 || bike.make_model.chars().count() > 60 || bike.plate.chars().count() > 20
         {
-            return Err(bad_request("Bike fields are too long").into());
+            return Err(bad_request("Bike fields are too long"));
         }
         if !valid_odometer(bike.odometer_km) {
-            return Err(bad_request("Odometer value looks wrong").into());
+            return Err(bad_request("Odometer value looks wrong"));
         }
         sqlx::query(
             r#"INSERT INTO bikes (user_id, nickname, make_model, odometer_km, plate)
@@ -936,7 +984,7 @@ pub async fn save_bike(bike: Bike) -> Result<Bike> {
 
 /// The caller's checklist, undone items first.
 #[get("/api/garage/checklist", headers: HeaderMap)]
-pub async fn get_checklist() -> Result<Vec<ChecklistItem>> {
+pub async fn get_checklist() -> Result<Vec<ChecklistItem>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -972,12 +1020,12 @@ pub struct NewChecklistItem {
 
 /// Add a checklist line (max 30 lines per rider).
 #[post("/api/garage/checklist", headers: HeaderMap)]
-pub async fn add_checklist_item(form: NewChecklistItem) -> Result<ChecklistItem> {
+pub async fn add_checklist_item(form: NewChecklistItem) -> Result<ChecklistItem, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
         if !valid_checklist_label(&form.label) {
-            return Err(bad_request("Checklist items must be 1-60 characters").into());
+            return Err(bad_request("Checklist items must be 1-60 characters"));
         }
         let count: i64 = sqlx::query("SELECT COUNT(*) AS n FROM checklist_items WHERE user_id = ?")
             .bind(user.id)
@@ -986,7 +1034,7 @@ pub async fn add_checklist_item(form: NewChecklistItem) -> Result<ChecklistItem>
             .sfe()?
             .get("n");
         if count >= 30 {
-            return Err(conflict("Checklist is full (30 items)").into());
+            return Err(conflict("Checklist is full (30 items)"));
         }
         let res = sqlx::query("INSERT INTO checklist_items (user_id, label) VALUES (?, ?)")
             .bind(user.id)
@@ -1011,7 +1059,7 @@ pub async fn add_checklist_item(form: NewChecklistItem) -> Result<ChecklistItem>
 
 /// Toggle a checklist line.
 #[post("/api/garage/checklist/{item_id}/toggle", headers: HeaderMap)]
-pub async fn toggle_checklist_item(item_id: i64) -> Result<ChecklistItem> {
+pub async fn toggle_checklist_item(item_id: i64) -> Result<ChecklistItem, ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -1024,7 +1072,7 @@ pub async fn toggle_checklist_item(item_id: i64) -> Result<ChecklistItem> {
         .await
         .sfe()?;
         let Some(row) = res else {
-            return Err(not_found("Checklist item not found").into());
+            return Err(not_found("Checklist item not found"));
         };
         Ok(ChecklistItem {
             id: row.get("id"),
@@ -1043,7 +1091,7 @@ pub async fn toggle_checklist_item(item_id: i64) -> Result<ChecklistItem> {
 
 /// Delete a checklist line.
 #[delete("/api/garage/checklist/{item_id}", headers: HeaderMap)]
-pub async fn delete_checklist_item(item_id: i64) -> Result<()> {
+pub async fn delete_checklist_item(item_id: i64) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         let user = require_user(&headers).await?;
@@ -1067,7 +1115,7 @@ pub async fn delete_checklist_item(item_id: i64) -> Result<()> {
 
 /// Platform stats for the admin dashboard.
 #[get("/api/admin/stats", headers: HeaderMap)]
-pub async fn admin_stats() -> Result<AdminStats> {
+pub async fn admin_stats() -> Result<AdminStats, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1097,7 +1145,7 @@ pub async fn admin_stats() -> Result<AdminStats> {
 
 /// Every ride, newest first (admin view).
 #[get("/api/admin/rides", headers: HeaderMap)]
-pub async fn admin_rides() -> Result<Vec<Ride>> {
+pub async fn admin_rides() -> Result<Vec<Ride>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1115,7 +1163,7 @@ pub async fn admin_rides() -> Result<Vec<Ride>> {
 
 /// Live rides with connected-rider counts (admin view).
 #[get("/api/admin/live", headers: HeaderMap)]
-pub async fn admin_live_rides() -> Result<Vec<AdminLiveRide>> {
+pub async fn admin_live_rides() -> Result<Vec<AdminLiveRide>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1139,7 +1187,7 @@ pub async fn admin_live_rides() -> Result<Vec<AdminLiveRide>> {
 
 /// The SOS queue: open alerts first, then recently resolved (admin view).
 #[get("/api/admin/sos", headers: HeaderMap)]
-pub async fn admin_sos_queue() -> Result<Vec<SosAlert>> {
+pub async fn admin_sos_queue() -> Result<Vec<SosAlert>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1183,7 +1231,7 @@ pub async fn admin_sos_queue() -> Result<Vec<SosAlert>> {
 
 /// Resolve an SOS alert (admin).
 #[post("/api/admin/sos/{alert_id}/resolve", headers: HeaderMap)]
-pub async fn admin_resolve_sos(alert_id: i64) -> Result<()> {
+pub async fn admin_resolve_sos(alert_id: i64) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1194,7 +1242,7 @@ pub async fn admin_resolve_sos(alert_id: i64) -> Result<()> {
             .await
             .sfe()?;
         if res.rows_affected() == 0 {
-            return Err(not_found("Alert not found").into());
+            return Err(not_found("Alert not found"));
         }
         Ok(())
     }
@@ -1208,7 +1256,7 @@ pub async fn admin_resolve_sos(alert_id: i64) -> Result<()> {
 
 /// Force-finish a ride (admin): live -> completed.
 #[post("/api/admin/rides/{ride_id}/force_end", headers: HeaderMap)]
-pub async fn admin_force_end_ride(ride_id: i64) -> Result<()> {
+pub async fn admin_force_end_ride(ride_id: i64) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1219,7 +1267,7 @@ pub async fn admin_force_end_ride(ride_id: i64) -> Result<()> {
                 .await
                 .sfe()?;
         if res.rows_affected() == 0 {
-            return Err(conflict("Only live rides can be force-finished").into());
+            return Err(conflict("Only live rides can be force-finished"));
         }
         Ok(())
     }
@@ -1233,7 +1281,7 @@ pub async fn admin_force_end_ride(ride_id: i64) -> Result<()> {
 
 /// All users (admin view).
 #[get("/api/admin/users", headers: HeaderMap)]
-pub async fn admin_users() -> Result<Vec<UserProfile>> {
+pub async fn admin_users() -> Result<Vec<UserProfile>, ServerFnError> {
     #[cfg(feature = "server")]
     {
         require_admin(&headers).await?;
@@ -1255,12 +1303,12 @@ pub struct AdminRoleForm {
 
 /// Change a user's platform role (admin).
 #[post("/api/admin/users/{user_id}/role", headers: HeaderMap)]
-pub async fn admin_set_user_role(user_id: i64, form: AdminRoleForm) -> Result<()> {
+pub async fn admin_set_user_role(user_id: i64, form: AdminRoleForm) -> Result<(), ServerFnError> {
     #[cfg(feature = "server")]
     {
         let admin = require_admin(&headers).await?;
         if admin.id == user_id {
-            return Err(conflict("Admins cannot change their own role").into());
+            return Err(conflict("Admins cannot change their own role"));
         }
         let res = sqlx::query("UPDATE users SET role = ? WHERE id = ?")
             .bind(form.role.as_str())
@@ -1269,7 +1317,7 @@ pub async fn admin_set_user_role(user_id: i64, form: AdminRoleForm) -> Result<()
             .await
             .sfe()?;
         if res.rows_affected() == 0 {
-            return Err(not_found("User not found").into());
+            return Err(not_found("User not found"));
         }
         Ok(())
     }
@@ -1351,10 +1399,10 @@ pub async fn load_sos(ride_id: i64) -> Result<Vec<SosAlert>, ServerFnError> {
 
 /// Require the caller to be the ride's captain.
 #[cfg(feature = "server")]
-async fn require_captain(ride_id: i64, headers: &HeaderMap) -> Result<UserProfile, dioxus::CapturedError> {
+async fn require_captain(ride_id: i64, headers: &HeaderMap) -> Result<UserProfile, ServerFnError> {
     let user = require_user(headers).await?;
     if member_role(ride_id, user.id).await? != Some(RideRole::Captain) {
-        return Err(forbidden("Only the captain can do that").into());
+        return Err(forbidden("Only the captain can do that"));
     }
     Ok(user)
 }

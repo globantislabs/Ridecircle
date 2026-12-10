@@ -180,7 +180,7 @@ fn summarize(rides: &[Ride]) -> Stats {
     }
 }
 
-fn friendly_load_error(e: &dioxus::CapturedError) -> String {
+fn friendly_load_error(e: &dioxus::fullstack::ServerFnError) -> String {
     let raw = e.to_string().to_lowercase();
     if raw.contains("sign in") || raw.contains("401") || raw.contains("unauthorized") {
         "Please sign in to see your rides.".into()

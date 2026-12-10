@@ -2,7 +2,8 @@
 //! Session tokens are random UUIDv4 strings stored server-side with a
 //! 30-day expiry; the cookie is HttpOnly + SameSite=Lax.
 
-use dioxus::fullstack::{HeaderMap, ServerFnError};
+use dioxus::fullstack::{HeaderMap, HttpError, ServerFnError};
+use dioxus::CapturedError;
 use sqlx::Row;
 use uuid::Uuid;
 
@@ -102,18 +103,15 @@ pub async fn current_user(headers: &HeaderMap) -> Option<UserProfile> {
 }
 
 /// HTTP-status error helpers. `HttpError::x(...)` constructors always return
-/// `Err`, so `.err().unwrap()` is infallible in practice; these give call
-/// sites a plain `ServerFnError` carrying the right status code.
+/// `Err`, so `.err().unwrap()` is infallible in practice. The helper returns
+/// a `CapturedError` that still wraps the `HttpError`, so the server layer
+/// can downcast it and send the real HTTP status code.
 pub mod errs {
     use dioxus::fullstack::{HttpError, ServerFnError};
 
     fn to_sfe(r: Result<(), HttpError>) -> ServerFnError {
-        // Constructors always return Err; unwrapping is infallible here.
-        let e = match r {
-            Err(e) => e,
-            Ok(()) => unreachable!("HttpError constructors always fail"),
-        };
-        ServerFnError::from(e)
+        // Constructors always return Err; the ServerFnError keeps the status.
+        ServerFnError::from(r.err().expect("HttpError constructors always fail"))
     }
     pub fn bad_request(m: &str) -> ServerFnError {
         to_sfe(HttpError::bad_request::<()>(m))
@@ -135,10 +133,16 @@ pub mod errs {
 pub use errs::{bad_request, conflict, forbidden, not_found, unauthorized};
 
 /// Resolve the user or fail with 401. Use in every authenticated endpoint.
+/// Returns `ServerFnError` so the status code survives the single conversion
+/// into the endpoint's `CapturedError` (double wrapping loses the code).
 pub async fn require_user(headers: &HeaderMap) -> Result<UserProfile, ServerFnError> {
     match current_user(headers).await {
         Some(user) => Ok(user),
-        None => Err(unauthorized("Please sign in")),
+        None => Err(ServerFnError::from(
+            HttpError::unauthorized::<()>("Please sign in")
+                .err()
+                .expect("HttpError constructors always fail"),
+        )),
     }
 }
 
@@ -146,7 +150,11 @@ pub async fn require_user(headers: &HeaderMap) -> Result<UserProfile, ServerFnEr
 pub async fn require_admin(headers: &HeaderMap) -> Result<UserProfile, ServerFnError> {
     let user = require_user(headers).await?;
     if user.role != UserRole::Admin {
-        return Err(forbidden("Admin access required"));
+        return Err(ServerFnError::from(
+            HttpError::forbidden::<()>("Admin access required")
+                .err()
+                .expect("HttpError constructors always fail"),
+        ));
     }
     Ok(user)
 }

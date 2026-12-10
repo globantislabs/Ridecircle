@@ -205,7 +205,7 @@ fn ChecklistCard() -> Element {
 }
 
 /// Toggle helper kept tiny so the row component stays declarative.
-async fn toggle_item(id: i64) -> Result<ChecklistItem, dioxus::CapturedError> {
+async fn toggle_item(id: i64) -> Result<ChecklistItem, dioxus::fullstack::ServerFnError> {
     crate::server::api::toggle_checklist_item(id).await
 }
 
