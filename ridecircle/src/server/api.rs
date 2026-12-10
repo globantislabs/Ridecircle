@@ -64,7 +64,7 @@ pub async fn register(form: RegisterForm) -> Result<SetHeader<SetCookie>, Server
         };
 
         let token = create_session(user_id).await?;
-        Ok(SetHeader::new(session_cookie_value(&token)).map_err(|e| ServerFnError::new(e.to_string()))?)
+        SetHeader::new(session_cookie_value(&token)).map_err(|e| ServerFnError::new(e.to_string()))
     }
 
     #[cfg(not(feature = "server"))]
@@ -95,7 +95,7 @@ pub async fn login(form: LoginForm) -> Result<SetHeader<SetCookie>, ServerFnErro
         let user_id: i64 = row.get("id");
         _ = purge_expired_sessions().await;
         let token = create_session(user_id).await?;
-        Ok(SetHeader::new(session_cookie_value(&token)).map_err(|e| ServerFnError::new(e.to_string()))?)
+        SetHeader::new(session_cookie_value(&token)).map_err(|e| ServerFnError::new(e.to_string()))
     }
 
     #[cfg(not(feature = "server"))]
@@ -113,7 +113,7 @@ pub async fn logout() -> Result<SetHeader<SetCookie>, ServerFnError> {
         if let Some(token) = session_token_from_headers(&headers) {
             delete_session(&token).await?;
         }
-        Ok(SetHeader::new(clear_cookie_value()).map_err(|e| ServerFnError::new(e.to_string()))?)
+        SetHeader::new(clear_cookie_value()).map_err(|e| ServerFnError::new(e.to_string()))
     }
 
     #[cfg(not(feature = "server"))]
@@ -128,7 +128,7 @@ pub async fn logout() -> Result<SetHeader<SetCookie>, ServerFnError> {
 pub async fn me() -> Result<UserProfile, ServerFnError> {
     #[cfg(feature = "server")]
     {
-        Ok(require_user(&headers).await?)
+        require_user(&headers).await
     }
 
     #[cfg(not(feature = "server"))]
@@ -223,7 +223,7 @@ pub async fn create_ride(form: NewRide) -> Result<Ride, ServerFnError> {
         }
         tx.commit().await.sfe()?;
 
-        Ok(load_ride(ride_id).await?.ok_or_else(|| ServerFnError::new("ride vanished"))?)
+        load_ride(ride_id).await?.ok_or_else(|| ServerFnError::new("ride vanished"))
     }
 
     #[cfg(not(feature = "server"))]
@@ -355,7 +355,7 @@ pub async fn join_ride(form: JoinForm) -> Result<Ride, ServerFnError> {
                 .await
                 .sfe()?;
         }
-        Ok(load_ride(ride_id).await?.ok_or_else(|| ServerFnError::new("ride vanished"))?)
+        load_ride(ride_id).await?.ok_or_else(|| ServerFnError::new("ride vanished"))
     }
 
     #[cfg(not(feature = "server"))]
@@ -496,7 +496,7 @@ pub async fn set_ride_status(id: i64, form: StatusForm) -> Result<Ride, ServerFn
             .execute(&*DB)
             .await
             .sfe()?;
-        Ok(load_ride(id).await?.ok_or_else(|| ServerFnError::new("ride vanished"))?)
+        load_ride(id).await?.ok_or_else(|| ServerFnError::new("ride vanished"))
     }
 
     #[cfg(not(feature = "server"))]
@@ -613,7 +613,7 @@ pub async fn ride_sos(id: i64) -> Result<Vec<SosAlert>, ServerFnError> {
         member_role(id, user.id)
             .await?
             .ok_or_else(|| forbidden("Members only"))?;
-        Ok(load_sos(id).await?)
+        load_sos(id).await
     }
 
     #[cfg(not(feature = "server"))]

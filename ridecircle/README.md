@@ -45,6 +45,29 @@ Users panel.
 
 ## Running
 
+### Windows — one command
+
+```bat
+install_and_run.bat
+```
+
+Double-click or run it from a terminal: it installs every requirement
+automatically (Rust stable + wasm32 target, the MSVC Build Tools linker with
+a GNU-toolchain fallback, and dx 0.7.11 from a prebuilt binary, compiling it
+from source only as a last resort) and then starts the dev server on
+http://localhost:8080. Finished steps are skipped on re-run, so it is safe
+to run again after an interrupted install. Modes:
+
+| Command | What it does |
+|---|---|
+| `install_and_run.bat` / `dev` | install everything, dev server with hot reload |
+| `install_and_run.bat prod` | production build via `scripts\deploy.bat`, then run it |
+| `install_and_run.bat check` | install everything, run checks + tests, exit |
+
+The **first account you register becomes the platform admin** (`/admin`).
+
+### macOS / Linux
+
 ```bash
 cargo install dioxus-cli --version 0.7.11   # or use a prebuilt dx binary
 dx serve --platform web                     # dev server on http://localhost:8080
@@ -53,8 +76,8 @@ dx serve --platform web                     # dev server on http://localhost:808
 Production:
 
 ```bash
-dx build --web                              # produces dist/
-cargo build --release --features server     # produces the server binary
+scripts/deploy.sh                           # web bundle + release server (Linux/macOS)
+scripts/deploy.bat                          # same on Windows
 ./target/release/ridecircle                 # serves the app + API
 ```
 

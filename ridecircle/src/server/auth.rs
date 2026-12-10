@@ -3,7 +3,6 @@
 //! 30-day expiry; the cookie is HttpOnly + SameSite=Lax.
 
 use dioxus::fullstack::{HeaderMap, HttpError, ServerFnError};
-use dioxus::CapturedError;
 use sqlx::Row;
 use uuid::Uuid;
 
@@ -103,7 +102,7 @@ pub async fn current_user(headers: &HeaderMap) -> Option<UserProfile> {
 }
 
 /// HTTP-status error helpers. `HttpError::x(...)` constructors always return
-/// `Err`, so `.err().unwrap()` is infallible in practice. The helper returns
+/// `Err`, so `.expect_err()` is infallible in practice. The helper returns
 /// a `CapturedError` that still wraps the `HttpError`, so the server layer
 /// can downcast it and send the real HTTP status code.
 pub mod errs {
@@ -111,7 +110,7 @@ pub mod errs {
 
     fn to_sfe(r: Result<(), HttpError>) -> ServerFnError {
         // Constructors always return Err; the ServerFnError keeps the status.
-        ServerFnError::from(r.err().expect("HttpError constructors always fail"))
+        ServerFnError::from(r.expect_err("HttpError constructors always fail"))
     }
     pub fn bad_request(m: &str) -> ServerFnError {
         to_sfe(HttpError::bad_request::<()>(m))
@@ -140,8 +139,7 @@ pub async fn require_user(headers: &HeaderMap) -> Result<UserProfile, ServerFnEr
         Some(user) => Ok(user),
         None => Err(ServerFnError::from(
             HttpError::unauthorized::<()>("Please sign in")
-                .err()
-                .expect("HttpError constructors always fail"),
+                .expect_err("HttpError constructors always fail"),
         )),
     }
 }
@@ -152,8 +150,7 @@ pub async fn require_admin(headers: &HeaderMap) -> Result<UserProfile, ServerFnE
     if user.role != UserRole::Admin {
         return Err(ServerFnError::from(
             HttpError::forbidden::<()>("Admin access required")
-                .err()
-                .expect("HttpError constructors always fail"),
+                .expect_err("HttpError constructors always fail"),
         ));
     }
     Ok(user)

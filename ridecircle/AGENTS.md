@@ -34,6 +34,9 @@ cargo clippy                   # lints (clean on both targets)
 cargo test                     # domain unit tests
 ```
 
+Windows users run `install_and_run.bat` instead (auto-installs Rust, the
+linker and dx, then serves; `prod` and `check` modes exist — see README).
+
 ## Conventions
 
 - Dioxus 0.7 APIs only (`#[component]`, signals, `use_resource`); the old
