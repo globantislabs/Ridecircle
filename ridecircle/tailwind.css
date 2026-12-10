@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* RideCircle KISS design tokens                                       */
+/* Meaning is fixed: crimson = action, sos = danger (fill only),       */
+/* route = path/amber telemetry, live = people/teal.                   */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --surface: #F9F9F8;
+  --on-surface: #1A1C1C;
+  --card: #FFFFFF;
+  --surface-low: #F3F4F3;
+  --surface-mid: #EEEEED;
+  --surface-high: #E8E8E7;
+  --surface-highest: #E2E2E2;
+  --ink: #1A1C1C;
+  --muted: #555757;
+  --line: #D6D6D3;
+  --outline: #767777;
+  --crimson: #B70011;
+  --on-crimson: #FFFFFF;
+  --crimson-container: #DC2626;
+  --on-crimson-container: #FFF6F5;
+  --sos: #DC2626;
+  --on-sos: #FFFFFF;
+  --route: #B45F06;
+  --on-route: #FFFFFF;
+  --live: #0F766E;
+  --on-live: #FFFFFF;
+  --tertiary: #005E8D;
+  --on-tertiary: #FFFFFF;
+  --secondary: #904D00;
+  --secondary-container: #FFEDD5;
+  --on-secondary-container: #663500;
+  --success: #15803D;
+  --on-success: #FFFFFF;
+  --warning: #B45309;
+  --on-warning: #FFFFFF;
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+  --surface-variant: #FFEDEA;
+  --inverse-surface: #18181B;
+  --inverse-on-surface: #F4F4F5;
+}
+
+.dark {
+  --surface: #121414;
+  --on-surface: #E2E2E2;
+  --card: #1E2020;
+  --surface-low: #1A1C1C;
+  --surface-mid: #1E2020;
+  --surface-high: #282A2A;
+  --surface-highest: #333535;
+  --ink: #E2E2E2;
+  --muted: #A8AAAA;
+  --line: #444747;
+  --outline: #909190;
+  --crimson: #FFB4AB;
+  --on-crimson: #690005;
+  --crimson-container: #DC2626;
+  --on-crimson-container: #FFF6F5;
+  --sos: #DC2626;
+  --on-sos: #FFFFFF;
+  --route: #FFB77D;
+  --on-route: #4D2600;
+  --live: #5EEAD4;
+  --on-live: #003731;
+  --tertiary: #90CDFF;
+  --on-tertiary: #003450;
+  --secondary: #FFB77D;
+  --secondary-container: #D97707;
+  --on-secondary-container: #2A2A2A;
+  --success: #15803D;
+  --on-success: #FFFFFF;
+  --warning: #B45309;
+  --on-warning: #FFFFFF;
+  --error: #FFB4AB;
+  --on-error: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+  --surface-variant: #2F1918;
+  --inverse-surface: #FFFFFF;
+  --inverse-on-surface: #18181B;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-card: var(--card);
+  --color-surface-low: var(--surface-low);
+  --color-surface-mid: var(--surface-mid);
+  --color-surface-high: var(--surface-high);
+  --color-surface-highest: var(--surface-highest);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-outline: var(--outline);
+  --color-crimson: var(--crimson);
+  --color-on-crimson: var(--on-crimson);
+  --color-crimson-container: var(--crimson-container);
+  --color-on-crimson-container: var(--on-crimson-container);
+  --color-sos: var(--sos);
+  --color-on-sos: var(--on-sos);
+  --color-route: var(--route);
+  --color-on-route: var(--on-route);
+  --color-live: var(--live);
+  --color-on-live: var(--on-live);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-secondary: var(--secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-surface-variant: var(--surface-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/assets/fonts/poppins-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/assets/fonts/poppins-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: url("/assets/fonts/lato-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: url("/assets/fonts/lato-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Mono";
+  src: url("/assets/fonts/red-hat-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    height: 100%;
+  }
+  body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

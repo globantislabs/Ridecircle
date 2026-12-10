@@ -1,37 +1,30 @@
-#!/bin/bash
-# Download self-hosted fonts (Stitch set: Poppins / Lato / Red Hat Mono) from Google Fonts
-# into ridecircle/assets/fonts so the app never depends on a CDN (offline-first).
-# Only the "latin" subset blocks are kept (UI language is English).
+#!/usr/bin/env bash
+# Downloads self-hosted woff2 fonts for RideCircle via curl (sandbox proxy-safe):
+# Poppins 600/700, Lato 400/700, Red Hat Mono 500 (latin subset).
 set -euo pipefail
 
-FONTS_DIR="/home/z/my-project/ridecircle/assets/fonts"
+DEST="/home/z/my-project/ridecircle/assets/fonts"
+mkdir -p "$DEST"
 UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
-download_weights() {
-  local family="$1"   # e.g. "Poppins"
-  local weights="$1"  # unused placeholder
-  local w="$2"        # e.g. "400;600"
-  local css
-  css=$(curl -s --max-time 30 -A "$UA" "https://fonts.googleapis.com/css2?family=${family// /+}:wght@${w}&display=swap")
-  # Parse: for each latin @font-face block, get weight + url
-  awk '
-    /^\/\* [a-z-]+ \*\/$/ { subset=$2 }
-    /font-weight:/ { gsub(/[^0-9]/,"",$2); weight=$2 }
-    /url\(/ && /woff2/ {
-      match($0, /https:[^)]+\.woff2/)
-      url=substr($0, RSTART, RLENGTH)
-      if (subset == "latin" && url != "") print weight, url
-    }
-  ' <<< "$css" | while read -r weight url; do
-    local out="$FONTS_DIR/${family// /}-${weight}.woff2"
-    curl -s --max-time 60 -o "$out" "$url"
-    echo "saved $out ($(stat -c%s "$out") bytes)"
-  done
+download_latin() {
+  local family="$1" weight="$2" slug="$3"
+  local css url
+  css=$(curl -sSf -m 20 -A "$UA" "https://fonts.googleapis.com/css2?family=${family// /+}:wght@${weight}&display=swap")
+  # take the url from the block whose preceding comment is "/* latin */"
+  url=$(echo "$css" | awk '/\/\* latin \*\//{f=1} f && /src: url\(/{ line=$0; sub(/.*src: url\(/,"",line); sub(/\).*/,"",line); print line; exit }')
+  if [ -z "$url" ]; then
+    echo "FAIL: no latin url for $family $weight" >&2
+    return 1
+  fi
+  curl -sSf -m 30 -A "$UA" "$url" -o "$DEST/$slug-$weight.woff2"
+  echo "saved $slug-$weight.woff2 ($(stat -c%s "$DEST/$slug-$weight.woff2") bytes)"
 }
 
-download_weights "Poppins" "400;500;600;700;800"
-download_weights "Lato" "400;700"
-download_weights "Red Hat Mono" "400;600;700"
+download_latin "Poppins" 600 "poppins"
+download_latin "Poppins" 700 "poppins"
+download_latin "Lato" 400 "lato"
+download_latin "Lato" 700 "lato"
+download_latin "Red Hat Mono" 500 "red-hat-mono"
 
-echo "--- final ---"
-ls -la "$FONTS_DIR"
+ls -la "$DEST"

@@ -1,9 +1,17 @@
-//! The components module contains all shared components for our app. Components are the building blocks of dioxus apps.
-//! They can be used to defined common UI elements like buttons, forms, and modals. In this template, we define a Hero
-//! component and an Echo component for fullstack apps to be used in our app.
+//! Shared UI components: icons, primitives, theme, navigation, cards, map.
 
-mod hero;
-pub use hero::Hero;
+pub mod bottom_nav;
+pub mod cards;
+pub mod icons;
+pub mod map_view;
+pub mod ride_controls;
+pub mod theme;
+pub mod ui;
 
-mod echo;
-pub use echo::Echo;
+pub use bottom_nav::*;
+pub use cards::*;
+pub use icons::*;
+pub use map_view::*;
+pub use ride_controls::*;
+pub use theme::*;
+pub use ui::*;
