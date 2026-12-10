@@ -10,6 +10,7 @@ use super::live::PingKind;
 /// Captain leads, Sweep rides last, Pillion is a passenger, Rider is everyone else.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(dead_code)]
 pub enum RideRole {
     Captain,
     #[default]
@@ -51,6 +52,7 @@ impl RideRole {
 /// Lifecycle of a ride.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(dead_code)]
 pub enum RideStatus {
     #[default]
     Planning,
@@ -222,7 +224,9 @@ pub fn route_distance_km(stops: &[NewStop]) -> f64 {
 
 /// Estimated ride duration: distance at a 45 km/h touring average plus
 /// 10 minutes per intermediate stop. Honest estimate, clearly labeled in UI.
+#[allow(dead_code)] // documented estimation model, also used by tests
 pub const AVG_SPEED_KMH: f64 = 45.0;
+#[allow(dead_code)]
 pub const STOP_OVERHEAD_MIN: u32 = 10;
 
 pub fn estimate_duration_min(distance_km: f64, stop_count: usize) -> u32 {

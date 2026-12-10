@@ -56,6 +56,7 @@ impl ThemeCtx {
     }
 
     /// Whether the effective palette is dark right now.
+    #[allow(dead_code)] // exposed for future screens that need palette-aware art
     pub fn is_dark(&self) -> bool {
         match self.current() {
             ThemeMode::System => *self.system_prefers_dark.read(),
@@ -112,11 +113,9 @@ pub fn ThemeProvider(children: Element) -> Element {
                    mq.addEventListener('change', (e) => dioxus.send(e.matches));
                    'listener-ok'"#,
             );
-            loop {
-                match eval.recv::<bool>().await {
-                    Ok(prefers_dark) => system_prefers_dark.set(prefers_dark),
-                    Err(_) => break, // page torn down
-                }
+            // Read OS theme changes until the page is torn down.
+            while let Ok(prefers_dark) = eval.recv::<bool>().await {
+                system_prefers_dark.set(prefers_dark);
             }
         });
     });

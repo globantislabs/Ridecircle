@@ -3,7 +3,9 @@
 
 use dioxus::prelude::*;
 
+// The icon set is a complete library; not every glyph is used by a screen yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum IconKind {
     Home,
     Map,

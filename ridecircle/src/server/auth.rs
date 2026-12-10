@@ -2,7 +2,7 @@
 //! Session tokens are random UUIDv4 strings stored server-side with a
 //! 30-day expiry; the cookie is HttpOnly + SameSite=Lax.
 
-use dioxus::fullstack::{HeaderMap, HttpError, ServerFnError};
+use dioxus::fullstack::{HeaderMap, ServerFnError};
 use sqlx::Row;
 use uuid::Uuid;
 
@@ -108,7 +108,12 @@ pub mod errs {
     use dioxus::fullstack::{HttpError, ServerFnError};
 
     fn to_sfe(r: Result<(), HttpError>) -> ServerFnError {
-        ServerFnError::from(r.err().expect("HttpError constructors always fail"))
+        // Constructors always return Err; unwrapping is infallible here.
+        let e = match r {
+            Err(e) => e,
+            Ok(()) => unreachable!("HttpError constructors always fail"),
+        };
+        ServerFnError::from(e)
     }
     pub fn bad_request(m: &str) -> ServerFnError {
         to_sfe(HttpError::bad_request::<()>(m))

@@ -1123,10 +1123,10 @@ pub async fn admin_live_rides() -> Result<Vec<AdminLiveRide>> {
         let mut out = Vec::new();
         for (ride_id, connected) in summary {
             if let Some(ride) = load_ride(ride_id).await? {
-                out.push(AdminLiveRide { ride, connected: connected.max(0) as u32 });
+                out.push(AdminLiveRide { ride, connected: connected as u32 });
             }
         }
-        out.sort_by(|a, b| b.ride.id.cmp(&a.ride.id));
+        out.sort_by_key(|room| std::cmp::Reverse(room.ride.id));
         Ok(out)
     }
 

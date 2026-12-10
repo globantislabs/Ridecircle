@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 /// Platform role. Admins get the `/admin` console.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(dead_code)]
 pub enum UserRole {
     #[default]
     Rider,
@@ -53,13 +54,17 @@ pub struct LoginForm {
     pub password: String,
 }
 
-/// Validate an email address loosely (something@something.something).
+/// Validate an email address loosely: non-empty local part, a domain that
+/// contains a dot not at either end.
 pub fn valid_email(email: &str) -> bool {
     let e = email.trim();
-    match (e.find('@'), e.find('.')) {
-        (Some(at), Some(dot)) => at > 0 && dot > at + 1 && dot < e.len() - 1,
-        _ => false,
-    }
+    let Some((local, domain)) = e.split_once('@') else {
+        return false;
+    };
+    !local.is_empty()
+        && domain.contains('.')
+        && !domain.starts_with('.')
+        && !domain.ends_with('.')
 }
 
 /// Validate a display name: 2..=40 chars.

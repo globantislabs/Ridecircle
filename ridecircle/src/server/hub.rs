@@ -9,7 +9,7 @@ use dioxus::fullstack::ServerFnError;
 use tokio::sync::{broadcast, Mutex};
 
 use crate::domain::{
-    ChatMessage, ClientMsg, LiveMember, PingKind, RideRole, ServerMsg, SosAlert, POSITION_MIN_INTERVAL_MS,
+    ChatMessage, ClientMsg, LiveMember, RideRole, ServerMsg, SosAlert, POSITION_MIN_INTERVAL_MS,
     should_send_position, valid_chat_body, valid_sos_note,
 };
 
@@ -26,8 +26,11 @@ struct Room {
 pub struct LiveHub {
     rooms: Mutex<HashMap<i64, Room>>,
     /// ride_id -> user_id -> (lat, lng, at_ms)
-    positions: Mutex<HashMap<i64, HashMap<i64, (f64, f64, i64)>>>,
+    positions: Mutex<HashMap<i64, HashMap<i64, RiderFix>>>,
 }
+
+/// One rider's last known fix: (lat, lng, at_ms).
+pub type RiderFix = (f64, f64, i64);
 
 pub static LIVE: LazyLock<LiveHub> = LazyLock::new(|| LiveHub {
     rooms: Mutex::new(HashMap::new()),
@@ -77,7 +80,7 @@ impl LiveHub {
     }
 
     /// A rider's last known position, if any.
-    pub async fn last_position(&self, ride_id: i64, user_id: i64) -> Option<(f64, f64, i64)> {
+    pub async fn last_position(&self, ride_id: i64, user_id: i64) -> Option<RiderFix> {
         self.positions
             .lock()
             .await
@@ -99,7 +102,7 @@ impl LiveHub {
             .lock()
             .await
             .iter()
-            .map(|(id, room)| (*id, room.tx.receiver_count().max(0) as usize))
+            .map(|(id, room)| (*id, room.tx.receiver_count()))
             .collect()
     }
 }

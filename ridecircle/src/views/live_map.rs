@@ -5,9 +5,8 @@
 use dioxus::prelude::*;
 use dioxus::fullstack::{use_websocket, WebSocketOptions};
 
-use crate::components::cards::PingChip;
 use crate::components::map_view::{MapMarker, MapPath, MapView, MarkerTone};
-use crate::components::ride_controls::{PttButton, SosButton};
+use crate::components::ride_controls::{PingBar, PttButton, SosButton};
 use crate::components::ui::{Avatar, Button, Card, Chip, ChipTone, EmptyState, ErrorBanner, SectionTitle, Spinner, TextInput};
 use crate::domain::{
     ChatMessage, ClientMsg, LiveMember, PingKind, Ride, RideStatus, SosAlert, ServerMsg,
@@ -130,10 +129,10 @@ fn LiveRoom(ride: Ride) -> Element {
     let mut socket = use_websocket(move || ride_ws(ride.id, WebSocketOptions::new()));
 
     // ---- room state ----
-    let mut members = use_signal(|| Vec::<LiveMember>::new());
-    let mut chat = use_signal(|| Vec::<ChatMessage>::new());
-    let mut alerts = use_signal(|| Vec::<SosAlert>::new());
-    let mut talking_ids = use_signal(|| Vec::<i64>::new());
+    let mut members = use_signal(Vec::<LiveMember>::new);
+    let mut chat = use_signal(Vec::<ChatMessage>::new);
+    let mut alerts = use_signal(Vec::<SosAlert>::new);
+    let mut talking_ids = use_signal(Vec::<i64>::new);
     let mut my_talking = use_signal(|| false);
     let mut chat_open = use_signal(|| false);
     let mut chat_draft = use_signal(String::new);
@@ -144,7 +143,7 @@ fn LiveRoom(ride: Ride) -> Element {
     let ride_id_for_history = ride.id;
     use_effect(move || {
         spawn(async move {
-            if let Ok(mut history) = ride_chat(ride_id_for_history).await {
+            if let Ok(history) = ride_chat(ride_id_for_history).await {
                 chat.set(history);
             }
             if let Ok(history) = ride_sos(ride_id_for_history).await {
@@ -254,7 +253,7 @@ fn LiveRoom(ride: Ride) -> Element {
             }
         }
     }
-    let open_sos = alerts.read().iter().find(|a| a.id > 0 && a.ride_id == ride.id).cloned();
+    let _open_sos = alerts.read().iter().find(|a| a.id > 0 && a.ride_id == ride.id).cloned();
     // The room already filters alerts to this ride's history; mark the newest unresolved one.
     let newest_alert = alerts.read().first().cloned();
     if let Some(alert) = newest_alert {
@@ -269,7 +268,7 @@ fn LiveRoom(ride: Ride) -> Element {
         }
     }
 
-    let path = MapPath::default();
+    let _path = MapPath::default();
 
     let online = members.read().len();
     let chat_n = chat.read().len();
@@ -298,6 +297,9 @@ fn LiveRoom(ride: Ride) -> Element {
             if let Some(note) = connected_note() {
                 p { class: "text-xs text-muted", "{note}" }
             }
+            if let Some(gps_error) = geo.last_error() {
+                p { class: "text-xs text-warning", "GPS: {gps_error}" }
+            }
 
             // Open SOS banner (raised within the last hour)
             if let Some(banner) = open_banner {
@@ -316,18 +318,12 @@ fn LiveRoom(ride: Ride) -> Element {
 
             // Ping bar
             SectionTitle { text: "Pings".to_string() }
-            div { class: "flex gap-2 flex-wrap",
-                for kind in [PingKind::Stop, PingKind::Fuel, PingKind::Hazard, PingKind::Slow, PingKind::Regroup] {
-                    PingChip {
-                        key: "{kind:?}",
-                        kind,
-                        on_select: move |k| {
-                            spawn(async move {
-                                _ = socket.send(ClientMsg::Ping { kind: k }).await;
-                            });
-                        },
-                    }
-                }
+            PingBar {
+                on_ping: move |k| {
+                    spawn(async move {
+                        _ = socket.send(ClientMsg::Ping { kind: k }).await;
+                    });
+                },
             }
 
             // Control dock: PTT + chat + SOS

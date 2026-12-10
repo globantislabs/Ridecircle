@@ -44,6 +44,11 @@ impl GeoFix {
     pub fn coords(&self) -> Option<(f64, f64)> {
         *self.pos.read()
     }
+
+    /// The last geolocation error, if any (permission denied, timeout…).
+    pub fn last_error(&self) -> Option<String> {
+        self.error.read().clone()
+    }
 }
 
 /// Access the shared device position context.
@@ -87,20 +92,15 @@ pub fn AppStateProvider(children: Element) -> Element {
                    }
                    'watch-started';"#,
             );
-            loop {
-                match eval.recv::<serde_json::Value>().await {
-                    Ok(v) => {
-                        if let Some(err) = v.get("err").and_then(|s| s.as_str()) {
-                            error.set(Some(err.to_string()));
-                        } else if let (Some(lat), Some(lng)) = (
-                            v.get("lat").and_then(|x| x.as_f64()),
-                            v.get("lng").and_then(|x| x.as_f64()),
-                        ) {
-                            error.set(None);
-                            pos.set(Some((lat, lng)));
-                        }
-                    }
-                    Err(_) => break, // app torn down
+            while let Ok(v) = eval.recv::<serde_json::Value>().await {
+                if let Some(err) = v.get("err").and_then(|s| s.as_str()) {
+                    error.set(Some(err.to_string()));
+                } else if let (Some(lat), Some(lng)) = (
+                    v.get("lat").and_then(|x| x.as_f64()),
+                    v.get("lng").and_then(|x| x.as_f64()),
+                ) {
+                    error.set(None);
+                    pos.set(Some((lat, lng)));
                 }
             }
         });

@@ -8,6 +8,7 @@ use crate::components::icons::{Icon, IconKind};
 // ---------------------------------------------------------------- Button
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[allow(dead_code)] // full design-system variant set
 pub enum BtnVariant {
     #[default]
     Primary,
@@ -17,6 +18,7 @@ pub enum BtnVariant {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[allow(dead_code)] // full design-system variant set
 pub enum BtnSize {
     /// 48 px — standard control height.
     #[default]
@@ -80,6 +82,7 @@ pub fn Card(children: Element, class: Option<String>) -> Element {
 // ---------------------------------------------------------------- Chip
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[allow(dead_code)] // full design-system variant set
 pub enum ChipTone {
     #[default]
     Neutral,

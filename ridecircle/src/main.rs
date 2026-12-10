@@ -1,7 +1,11 @@
 use dioxus::prelude::*;
 
 mod components;
+// On client-only builds the server bodies (which consume most of the domain
+// toolkit) are compiled out, so silence the resulting unused warnings there.
+#[cfg_attr(not(feature = "server"), allow(dead_code, unused_imports))]
 mod domain;
+#[cfg_attr(not(feature = "server"), allow(dead_code, unused_imports))]
 mod server;
 mod session;
 mod views;

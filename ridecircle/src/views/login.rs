@@ -9,14 +9,14 @@ use crate::session::{sign_in, sign_up, use_session};
 pub fn Login() -> Element {
     let mut session = use_session();
     let mut mode_register = use_signal(|| false);
-    let mut email = use_signal(String::new);
-    let mut name = use_signal(String::new);
-    let mut password = use_signal(String::new);
+    let email = use_signal(String::new);
+    let name = use_signal(String::new);
+    let password = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
     let nav = navigator();
 
-    let mut submit = move |_| {
+    let submit = move |_| {
         spawn(async move {
             busy.set(true);
             error.set(None);

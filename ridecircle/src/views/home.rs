@@ -13,7 +13,7 @@ use crate::views::{Route, Route as AppRoute};
 
 #[component]
 pub fn Home() -> Element {
-    let session = use_session();
+    let mut session = use_session();
     let nav = navigator();
 
     if !session.is_signed_in() {
@@ -54,18 +54,31 @@ pub fn Home() -> Element {
 
     rsx! {
         div { class: "p-4 pb-8 flex flex-col gap-6",
-            // Greeting + admin shortcut
+            // Greeting + admin shortcut + sign out
             div { class: "flex items-center justify-between",
                 div {
                     h1 { class: "font-display text-2xl font-bold text-ink", "Hey {display_name}" }
                     p { class: "text-sm text-muted", "Ready for the next ride?" }
                 }
-                if session.is_admin() {
-                    Link {
-                        to: AppRoute::Admin {},
-                        class: "h-11 px-4 rounded-full border border-line bg-card text-ink text-sm font-bold inline-flex items-center gap-2",
-                        Icon { kind: IconKind::Settings, size: 16 }
-                        "Admin"
+                div { class: "flex items-center gap-2",
+                    if session.is_admin() {
+                        Link {
+                            to: AppRoute::Admin {},
+                            class: "h-11 px-4 rounded-full border border-line bg-card text-ink text-sm font-bold inline-flex items-center gap-2",
+                            Icon { kind: IconKind::Settings, size: 16 }
+                            "Admin"
+                        }
+                    }
+                    button {
+                        class: "h-11 w-11 rounded-full border border-line bg-card text-muted flex items-center justify-center",
+                        aria_label: "Sign out",
+                        onclick: move |_| {
+                            spawn(async move {
+                                let _ = crate::server::api::logout().await;
+                                session.sign_out();
+                            });
+                        },
+                        Icon { kind: IconKind::LogOut, size: 18 }
                     }
                 }
             }

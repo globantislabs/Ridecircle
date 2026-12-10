@@ -24,6 +24,7 @@ pub fn eta_minutes(distance_km: f64, avg_speed_kmh: f64) -> Option<u32> {
 }
 
 /// Initial bearing from point A to point B, in degrees 0..360 (0 = north).
+#[allow(dead_code)] // tested compass helper; used by future bearing UI
 pub fn bearing_deg(lat1: f64, lng1: f64, lat2: f64, lng2: f64) -> f64 {
     let rad = std::f64::consts::PI / 180.0;
     let phi1 = lat1 * rad;
@@ -76,6 +77,7 @@ impl MapBounds {
     }
 
     /// Expand (only outward) to include a single point.
+    #[allow(dead_code)] // bounds helper for future pan/zoom
     pub fn include(&mut self, lat: f64, lng: f64) {
         self.min_lat = self.min_lat.min(lat);
         self.max_lat = self.max_lat.max(lat);

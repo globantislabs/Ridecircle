@@ -10,6 +10,7 @@ pub const POSITION_MIN_INTERVAL_MS: i64 = 3_000;
 /// What a rider signals with the ping button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(dead_code)] // enum completeness; every kind is sendable
 pub enum PingKind {
     Stop,
     Fuel,

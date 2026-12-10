@@ -9,6 +9,7 @@ use crate::components::icons::{Icon, IconKind};
 use crate::domain::MapBounds;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[allow(dead_code)] // tones are part of the map token set
 pub enum MarkerTone {
     /// The current user (crimson ring, teal fill would clash with other riders).
     Me,
@@ -30,6 +31,7 @@ pub struct MapMarker {
 }
 
 #[derive(Clone, Debug, PartialEq, Default)]
+#[allow(dead_code)] // used when routes carry polyline overlays
 pub struct MapPath {
     /// Ordered polyline of the route (lat, lng).
     pub points: Vec<(f64, f64)>,
