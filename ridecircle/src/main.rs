@@ -3,9 +3,11 @@ use dioxus::prelude::*;
 mod components;
 mod domain;
 mod server;
+mod session;
 mod views;
 
 use components::ThemeProvider;
+use session::AppStateProvider;
 use views::Route;
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
@@ -25,7 +27,9 @@ fn App() -> Element {
         document::Link { rel: "icon", href: FAVICON }
         document::Link { rel: "stylesheet", href: TAILWIND_CSS }
         ThemeProvider {
-            Router::<Route> {}
+            AppStateProvider {
+                Router::<Route> {}
+            }
         }
     }
 }

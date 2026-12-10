@@ -56,11 +56,11 @@ pub fn SosButton(on_confirm: EventHandler<()>) -> Element {
 }
 
 /// Push-to-talk signaling button (hold while talking). Emits `true` on
-/// pointer-down and `false` on pointer-up / leave. Audio transport is a
-/// separate milestone; this broadcasts the talking state to the room.
+/// pointer-down and `false` on pointer-up / leave. The parent owns the
+/// talking state; audio transport is a future milestone.
 #[component]
-pub fn PttButton(talking: Signal<bool>, on_talk: EventHandler<bool>) -> Element {
-    let cls = if talking() {
+pub fn PttButton(active: bool, on_talk: EventHandler<bool>) -> Element {
+    let cls = if active {
         "h-14 w-14 rounded-full bg-live text-on-live font-bold inline-flex items-center justify-center"
     } else {
         "h-14 w-14 rounded-full bg-card border border-line text-ink font-bold inline-flex items-center justify-center"
@@ -70,20 +70,17 @@ pub fn PttButton(talking: Signal<bool>, on_talk: EventHandler<bool>) -> Element 
             class: "{cls} touch-none select-none",
             aria_label: "Push to talk",
             onpointerdown: move |_| {
-                if !talking() {
-                    talking.set(true);
+                if !active {
                     on_talk.call(true);
                 }
             },
             onpointerup: move |_| {
-                if talking() {
-                    talking.set(false);
+                if active {
                     on_talk.call(false);
                 }
             },
             onpointerleave: move |_| {
-                if talking() {
-                    talking.set(false);
+                if active {
                     on_talk.call(false);
                 }
             },

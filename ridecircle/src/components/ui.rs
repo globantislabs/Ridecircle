@@ -28,11 +28,11 @@ pub enum BtnSize {
 #[component]
 pub fn Button(
     text: String,
+    onclick: EventHandler<()>,
     #[props(default)] variant: BtnVariant,
     #[props(default)] size: BtnSize,
     #[props(default = false)] full: bool,
     #[props(default = false)] disabled: bool,
-    onclick: Option<EventHandler<()>>,
     class: Option<String>,
 ) -> Element {
     let variant_cls = match variant {
@@ -55,7 +55,7 @@ pub fn Button(
                 None => base,
             },
             disabled,
-            onclick: move |_e| if let Some(h) = onclick { h.call(()) },
+            onclick: move |_e| onclick.call(()),
             "{text}"
         }
     }
