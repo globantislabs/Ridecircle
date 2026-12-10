@@ -1,0 +1,5 @@
+  ok Hello snapshots (members=2)
+  ok live Positions broadcast to both riders (68.0 km/h)
+  ok live chat relay: 'Copy that, holding formation'
+  ok REST position fallback broadcasts to WS room
+WS ROOM: ALL PASS

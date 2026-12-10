@@ -1,0 +1,47 @@
+── auth ──────────────────────────────────────────────
+  ✓ register rider 1
+  ✓ register rider 2
+  ✓ duplicate email rejected
+  ✓ wrong password rejected
+  ✓ login works
+  ✓ me() resolves session
+── ride lifecycle ────────────────────────────────────
+  ✓ create ride
+  (ride #7, code HEH7ZH)
+  ✓ rider 2 joins by code
+  ✓ members list shows 2
+  ✓ captain starts ride
+  ✓ non-captain cannot end ride
+── live positions ────────────────────────────────────
+  ✓ REST position fallback accepted (null = Ok)
+  ✓ position stored (72.5 km/h)
+── pings ─────────────────────────────────────────────
+  ✓ drop fuel ping
+  ✓ captain approves ping as stop
+  ✓ regroup ping
+── chat ──────────────────────────────────────────────
+  ✓ send chat message
+  ✓ chat history
+  ✓ rider cannot announce
+  ✓ captain announces
+── sos ───────────────────────────────────────────────
+  ✓ raise breakdown SOS
+  ✓ captain acknowledges
+  ✓ captain resolves
+── clubs + garage ────────────────────────────────────
+  ✓ create club
+  ✓ join club (null = Ok)
+  ✓ save bike profile
+  ✓ maintenance entry
+── admin control unit ────────────────────────────────
+  ✓ admin login (env-seeded)
+  ✓ admin stats
+  ✓ stats counts riders (17 users)
+  ✓ ride monitor
+  ✓ sos queue (resolved visible)
+  ✓ non-admin blocked
+  ✓ admin force-ends ride (null = Ok)
+── websocket room ────────────────────────────────────
+──────────────────────────────────────────────────────
+PASS: 34  FAIL: 0  (ws python exit: 0)
+ALL E2E TESTS PASSED

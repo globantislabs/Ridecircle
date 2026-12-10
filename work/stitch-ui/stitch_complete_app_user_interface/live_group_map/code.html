@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Group Map — RideCircle</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'safety-orange': '#B45F06',
+        'sos-fill': '#DC2626',
+        'on-sos-fill': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#B70011',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DC2626',
+        'light-on-primary-container': '#FFF6F5',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDD5',
+        'light-on-secondary-container': '#663500',
+        'light-route-amber': '#B45F06',
+        'light-on-route-amber': '#FFFFFF',
+        'light-live-riders': '#0F766E',
+        'light-on-live-riders': '#FFFFFF',
+        'light-tertiary': '#005E8D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F8',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F8',
+        'light-surface-dim': '#DADAD9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F3',
+        'light-surface-container': '#EEEEED',
+        'light-surface-container-high': '#E8E8E7',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#FFEDEA',
+        'light-on-surface-variant': '#555757',
+        'light-outline': '#767777',
+        'light-outline-variant': '#D6D6D3',
+        'light-inverse-surface': '#18181B',
+        'light-inverse-on-surface': '#F4F4F5',
+        'dark-primary': '#FFB4AB',
+        'dark-on-primary': '#690005',
+        'dark-primary-container': '#DC2626',
+        'dark-on-primary-container': '#FFF6F5',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#2A2A2A',
+        'dark-route-amber': '#FFB77D',
+        'dark-on-route-amber': '#4D2600',
+        'dark-live-riders': '#5EEAD4',
+        'dark-on-live-riders': '#003731',
+        'dark-tertiary': '#90CDFF',
+        'dark-on-tertiary': '#003450',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#0C0F0E',
+        'dark-surface-bright': '#282A2A',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2A',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#2F1918',
+        'dark-on-surface-variant': '#A8AAAA',
+        'dark-outline': '#909190',
+        'dark-outline-variant': '#444747',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#18181B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col relative pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Clean Telemetry Header -->
+    <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-md flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-light-live-riders dark:bg-dark-live-riders text-light-on-live-riders dark:text-dark-on-live-riders font-body text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">navigation</span>
+            <span data-design-text-token="label-md">8 riders live</span>
+          </span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-body text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+            <span class="material-symbols-outlined text-body-md text-warning" aria-hidden="true">offline_pin</span>
+            <span data-design-text-token="label-md">Offline</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">68 km/h</span>
+          <button type="button" aria-label="Toggle dark mode" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-lg px-gutter-md py-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-safety-orange shrink-0" aria-hidden="true">local_gas_station</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface">Devanahalli Shell Bunk</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">18 km ahead (16 min)</span>
+          </div>
+        </div>
+        <a href="../group-formation/GroupFormation.html" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-md text-light-on-surface dark:text-dark-on-surface shrink-0">
+          <span data-design-text-token="label-md">Formation</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Topographic Route Map Canvas -->
+    <main class="flex-1 flex flex-col relative">
+      <div class="relative flex-1 min-h-[360px] bg-light-surface-container dark:bg-dark-surface-container-lowest overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <svg viewBox="0 0 390 400" class="w-full h-full block" aria-label="Live group route map showing Captain, Sweep, and 6 riders">
+          <path d="M-20 80 Q 120 40, 260 95 T 420 70" fill="none" stroke="#909190" stroke-opacity="0.25" stroke-width="1.5"></path>
+          <path d="M-20 180 Q 150 130, 290 195 T 420 175" fill="none" stroke="#909190" stroke-opacity="0.25" stroke-width="1.5"></path>
+          <path d="M-20 290 Q 110 250, 240 310 T 420 280" fill="none" stroke="#909190" stroke-opacity="0.25" stroke-width="1.5"></path>
+
+          <text x="28" y="168" font-family="Lato" font-size="10" fill="#767777">1,120m</text>
+          <text x="295" y="192" font-family="Lato" font-size="10" fill="#767777">1,478m</text>
+          <rect x="64" y="290" width="44" height="18" rx="4" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="1"></rect>
+          <text x="86" y="302" text-anchor="middle" font-family="Lato" font-size="10" font-weight="700" fill="#1A1C1C">NH-44</text>
+
+          <!-- Route Line (Amber Glow inspired by Roam reference) -->
+          <path d="M 75 360 C 95 300, 155 280, 175 230 C 195 180, 125 140, 165 90 C 195 55, 285 60, 315 38" fill="none" stroke="#B45F06" stroke-opacity="0.25" stroke-width="14" stroke-linecap="round"></path>
+          <path d="M 75 360 C 95 300, 155 280, 175 230 C 195 180, 125 140, 165 90 C 195 55, 285 60, 315 38" fill="none" stroke="#B45F06" stroke-width="5" stroke-linecap="round"></path>
+
+          <!-- POI Ping: Hazard -->
+          <g transform="translate(215, 68)">
+            <circle r="13" fill="#FFDAD6" stroke="#BA1A1A" stroke-width="2"></circle>
+            <text x="0" y="4" text-anchor="middle" font-family="Lato" font-size="12" font-weight="700" fill="#93000A">!</text>
+          </g>
+
+          <!-- POI Ping: Fuel Stop -->
+          <g transform="translate(315, 38)">
+            <circle r="14" fill="#18181B"></circle>
+            <text x="0" y="4" text-anchor="middle" font-family="Lato" font-size="11" font-weight="700" fill="#FFFFFF">F</text>
+          </g>
+
+          <!-- Captain Marker (Lead - Live Teal) -->
+          <g transform="translate(165, 90)">
+            <circle r="16" fill="#0F766E" stroke="#FFFFFF" stroke-width="3"></circle>
+            <text x="0" y="4" text-anchor="middle" font-family="Lato" font-size="11" font-weight="700" fill="#FFFFFF">C</text>
+          </g>
+
+          <!-- Mid-Pack Riders (Live Teal) -->
+          <circle cx="152" cy="144" r="8" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"></circle>
+          <circle cx="166" cy="178" r="8" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"></circle>
+          <circle cx="176" cy="218" r="8" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"></circle>
+          <circle cx="156" cy="256" r="8" fill="#B45F06" stroke="#FFFFFF" stroke-width="2"></circle>
+
+          <!-- Sweep Marker (Tail) -->
+          <g transform="translate(115, 305)">
+            <circle r="15" fill="#15803D" stroke="#FFFFFF" stroke-width="3"></circle>
+            <text x="0" y="4" text-anchor="middle" font-family="Lato" font-size="11" font-weight="700" fill="#FFFFFF">S</text>
+          </g>
+        </svg>
+
+        <!-- Floating Hazard Callout -->
+        <div class="absolute top-gutter-md left-gutter-md px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md text-light-route-amber dark:text-dark-route-amber" aria-hidden="true">warning</span>
+          <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface">Pothole 4.2 km ahead</span>
+        </div>
+
+        <!-- Floating Recenter Button -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Recenter map" class="absolute bottom-gutter-md right-gutter-md w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+
+      <!-- Glove-Friendly Cockpit Controls -->
+      <section class="bg-light-surface dark:bg-dark-surface px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" class="min-h-9 px-gutter-md rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-md shrink-0">
+            <span data-design-text-token="label-md">Fuel stop</span>
+          </button>
+          <button type="button" class="min-h-9 px-gutter-md rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-md shrink-0">
+            <span data-design-text-token="label-md">Slow down</span>
+          </button>
+          <button type="button" class="min-h-9 px-gutter-md rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-md shrink-0">
+            <span data-design-text-token="label-md">Hazard ahead</span>
+          </button>
+          <button type="button" class="min-h-9 px-gutter-md rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-label-md shrink-0">
+            <span data-design-text-token="label-md">Need help</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <button type="button" class="col-span-2 min-h-14 px-gutter-md rounded-lg bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface font-body text-label-lg inline-flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">Hold to talk</span>
+          </button>
+
+          <a href="../safety-pings/SafetyPings.html" class="min-h-14 px-gutter-sm rounded-lg bg-light-secondary text-light-on-secondary font-body text-label-md inline-flex flex-col items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_location_alt</span>
+            <span data-design-text-token="label-md">Ping</span>
+          </a>
+
+          <a href="../safety-pings/SafetyPings.html" class="min-h-14 px-gutter-sm rounded-lg bg-sos-fill text-on-sos-fill font-body text-label-md inline-flex flex-col items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">sos</span>
+            <span data-design-text-token="label-md">SOS</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared 5-Slot Bottom Navigation -->
+    <nav aria-label="Primary" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-light-surface-container-lowest dark:bg-dark-surface-container border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm grid grid-cols-5 items-center gap-gutter-xs">
+      <a href="../home-rides/HomeRides.html" class="min-h-12 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span data-design-text-token="label-md" class="font-body text-label-md">Home</span>
+      </a>
+      <a href="../live-map/LiveMap.html" aria-current="page" class="min-h-12 rounded-md text-light-primary dark:text-dark-primary flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-md" class="font-body text-label-md">Map</span>
+      </a>
+      <a href="../plan-ride/PlanRide.html" aria-label="Create new ride" class="w-12 h-12 mx-auto rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+      </a>
+      <a href="../community/Community.html" class="min-h-12 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-md" class="font-body text-label-md">Clubs</span>
+      </a>
+      <a href="../bike-garage/BikeGarage.html" class="min-h-12 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">two_wheeler</span>
+        <span data-design-text-token="label-md" class="font-body text-label-md">Bike</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>
